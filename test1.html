@@ -1,1 +1,273 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>اختبار التحيزات والآليات الدفاعية — نسخة الجوال</title>
+<style>
+  :root{
+    --bg:#0b1224;
+    --card:#101826;
+    --muted:#9aa9bd;
+    --text:#eef2f6;
+    --accent:#22d3ee;
+    --accent-2:#a78bfa;
+    --ok:#22c55e;
+    --warn:#f59e0b;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: "Tajawal", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+    background: radial-gradient(900px 400px at 80% -10%, rgba(167,139,250,.25), transparent 60%),
+                radial-gradient(700px 350px at -10% 10%, rgba(34,211,238,.18), transparent 55%),
+                var(--bg);
+    color:var(--text);
+    line-height:1.7;
+    font-size: clamp(16px, 2.9vw, 18px);  /* أكبر قليلاً للجوال */
+  }
+  header{
+    max-width:880px; margin:12px auto 0; padding: min(4vw,18px);
+    text-align:center;
+  }
+  h1{margin:0 0 6px; font-weight:800; letter-spacing:.2px; font-size: clamp(20px, 5.2vw, 28px);}
+  .sub{color:var(--muted); font-size: clamp(13px, 3.6vw, 15px)}
+  .wrap{max-width:880px; margin:0 auto 16px; padding: 0 min(4vw,16px) 88px}
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius: var(--radius);
+    padding:14px 12px;
+    margin:12px 0;
+    box-shadow: 0 12px 30px rgba(0,0,0,.22);
+  }
+  .q-title{font-weight:800; margin-bottom:6px; font-size: clamp(16px, 4.4vw, 20px)}
+  .q-meta{color:var(--muted); font-size: 12px; margin-bottom:6px}
+  .q-text{margin-bottom:10px}
+  .options{display:grid; gap:10px}
+  /* خيار كبير سهل اللمس */
+  label.option{
+    position:relative;
+    display:flex; gap:12px; align-items:center;
+    padding:14px 14px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.12);
+    background:rgba(16,24,38,.65);
+    cursor:pointer;
+    min-height:56px;                        /* ارتفاع لمس مريح */
+    touch-action: manipulation;
+  }
+  label.option:active{ transform: scale(.996) }
+  /* إخفاء الراديو الأصلي وإنشاء مؤشر أكبر */
+  input[type="radio"]{
+    position:absolute; inset:0; opacity:0; cursor:pointer;
+  }
+  .check{
+    flex:0 0 26px; height:26px; border-radius:999px;
+    border:2px solid rgba(255,255,255,.35);
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .dot{
+    width:14px; height:14px; border-radius:50%;
+    background: transparent; transition: background .18s ease, transform .18s ease;
+  }
+  /* عند التحديد */
+  label.option:has(input[type="radio"]:checked) { border-color: rgba(167,139,250,.55); }
+  label.option:has(input[type="radio"]:checked) .dot{ background: linear-gradient(90deg, var(--accent), var(--accent-2)); transform: scale(1.05); }
+  .opt-text{ flex:1; }
+  .controls{
+    position: sticky;
+    bottom: 0;
+    background: linear-gradient(180deg, transparent, rgba(11,18,36,.98) 40%, rgba(11,18,36,1) 70%);
+    padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    border-top:1px solid rgba(255,255,255,.08);
+    display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap;
+    z-index: 20;
+  }
+  button{
+    border:none; border-radius:999px; padding:14px 18px; font-weight:800; cursor:pointer;
+    font-size:16px;
+  }
+  .calc{background:linear-gradient(90deg, var(--accent), var(--accent-2)); color:#0b1020; flex:1}
+  .reset{background:#1f2937; color:var(--text); border:1px solid rgba(255,255,255,.12); flex:0 0 auto}
+  .score{
+    width:100%; text-align:center; font-weight:900; font-size: clamp(16px, 4.6vw, 20px); margin-top:4px; color:var(--accent);
+  }
+  .small{font-size:12px; color:var(--muted); width:100%; text-align:center}
+  .grid-meta{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:6px}
+  .meta{
+    font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.12); color:var(--muted);
+    background: rgba(17,24,39,.45);
+  }
+  /* تصغير الظلال والحواف على الشاشات الأضعف */
+  @media (max-width:420px){
+    .card{padding:12px 10px; border-radius:16px}
+    label.option{min-height:54px; padding:12px}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>اختبار التحيزات والآليات الدفاعية</h1>
+    <div class="sub">نسخة مُحسّنة للجوال — 39 سؤال اختيار من متعدد. اضغط “احسب الدرجة” في أي وقت؛ سيعيد الحساب حتى لو تركت أسئلة بلا إجابة.</div>
+    <div class="grid-meta">
+      <div class="meta">Mobile-First</div>
+      <div class="meta">RTL • Arabic</div>
+      <div class="meta">39 سؤال</div>
+    </div>
+  </header>
+
+  <div class="wrap" id="quiz"></div>
+
+  <div class="controls">
+    <button class="calc" id="calcBtn">احسب الدرجة</button>
+    <button class="reset" id="resetBtn" aria-label="إعادة ضبط">إعادة ضبط</button>
+    <div class="score" id="score">الدرجة: 0 / 39</div>
+    <div class="small">يتوافق مع مناطق الآمان في الجوال (notch / home indicator).</div>
+  </div>
+
+<script>
+// بيانات الأسئلة (كما في النسخة الأصلية)
+const questions = [
+  {id:1,title:"1) تحيز الحاضر (Present Bias)",text:"يفضّل موظف تحصيل خصم 10 ريالات اليوم على 20 ريالًا بعد شهر حتى لو كان التأجيل أفضل ماليًا.",answer:"تحيز الحاضر (Present Bias)"},
+  {id:2,title:"2) تجنب الخسارة (Loss Aversion)",text:"عميل يرفض تسوية عادلة لأنه يخشى الشعور بالخسارة أكثر من رغبته في مكسب مماثل.",answer:"تجنب الخسارة (Loss Aversion)"},
+  {id:3,title:"3) التفاؤل المفرط (Optimism Bias)",text:"مدير يتوقع دائمًا أن السداد القادم سيتم في الوقت رغم المؤشرات السلبية المتكررة.",answer:"التفاؤل المفرط (Optimism Bias)"},
+  {id:4,title:"4) تحيز الإنكار (Denial Bias)",text:"مدين يتجاهل الإشعارات ويُنكر وجود مشكلة مالية رغم الديون المتراكمة.",answer:"تحيز الإنكار (Denial Bias)"},
+  {id:5,title:"5) تحيز التأكيد (Confirmation Bias)",text:"موظف لا يبحث إلا عن أدلة تؤيد رأيه أن العميل \"مماطل\" ويتجاهل مؤشرات العكس.",answer:"تحيز التأكيد (Confirmation Bias)"},
+  {id:6,title:"6) الإسناد الذاتي (Self-Serving Bias)",text:"ينسب المحصّل النجاحات إلى مهارته والإخفاقات إلى ظروف خارجة عن إرادته.",answer:"الإسناد الذاتي (Self-Serving Bias)"},
+  {id:7,title:"7) المحاسبة الذهنية (Mental Accounting)",text:"العميل يتعامل مع مكافأة نقدية كأنها \"مال مجاني\" يصرفه بدلًا من سداد جزء من الدين.",answer:"المحاسبة الذهنية (Mental Accounting)"},
+  {id:8,title:"8) الاعتياد/التطبيع (Normalization Bias)",text:"فريق يعتبر التأخر في السداد أمرًا عاديًا لأنه حدث كثيرًا سابقًا.",answer:"الاعتياد/التطبيع (Normalization Bias)"},
+  {id:9,title:"9) المقارنة الاجتماعية (Social Comparison Bias)",text:"عميل يماطل لمجرد أن أقاربه أيضًا لا يدفعون في المواعيد.",answer:"المقارنة الاجتماعية (Social Comparison Bias)"},
+  {id:10,title:"10) الغرق في التكلفة (Sunk Cost Fallacy)",text:"مؤسسة تواصل متابعة قضية خاسرة لأنها أنفقت عليها كثيرًا بالفعل.",answer:"الغرق في التكلفة (Sunk Cost Fallacy)"},
+  {id:11,title:"11) التأطير (Framing Effect)",text:"استجابة العميل تختلف جذريًا حسب صياغة العرض: \"خصم 20%\" vs \"رسوم متأخرة 80%\".",answer:"التأطير (Framing Effect)"},
+  {id:12,title:"12) الإرساء/التثبيت (Anchoring Bias)",text:"التركيز على رقم أولي مذكور في التفاوض فيؤثر على كل العروض اللاحقة.",answer:"الإرساء/التثبيت (Anchoring Bias)"},
+  {id:13,title:"13) التحيز للوضع الراهن (Status Quo Bias)",text:"إدارة ترفض تعديل سياسة سداد غير فعالة فقط لأنها \"المعمول بها\".",answer:"التحيز للوضع الراهن (Status Quo Bias)"},
+  {id:14,title:"14) تحيز المألوف (Familiarity Bias)",text:"الاعتماد على طرق تحصيل قديمة لأنها مألوفة، ورفض أدوات رقمية أحدث.",answer:"تحيز المألوف (Familiarity Bias)"},
+  {id:15,title:"15) متاح/سهولة الاستدعاء (Availability Heuristic)",text:"تضخيم احتمال التخلف عن السداد بعد سماع قصة حديثة واحدة دراماتيكية.",answer:"تحيز المتاح (Availability Heuristic)"},
+  {id:16,title:"16) تمثيلية/التمثيل (Representativeness Bias)",text:"تصنيف عميل جديد بناءً على تشابه سطحي مع حالة سابقة.",answer:"تحيز التمثيل (Representativeness Bias)"},
+  {id:17,title:"17) التفكير الجمعي (Groupthink)",text:"فريق يتجنب الاعتراض على خطة غير واقعية خوفًا من خلاف داخل المجموعة.",answer:"تحيز التفكير الجمعي (Groupthink)"},
+  {id:18,title:"18) المبالغة في الثقة (Overconfidence Bias)",text:"محصل يعتقد أنه سيغلق 90% من الملفات رغم بيانات الأداء الفعلية 50%.",answer:"تحيز المبالغة في الثقة (Overconfidence Bias)"},
+  {id:19,title:"19) التصنيف السريع (Stereotyping Bias)",text:"إطلاق أحكام مسبقة على العملاء وفق المهنة/المنطقة دون تقييم فردي.",answer:"تحيز التصنيف السريع (Stereotyping Bias)"},
+  {id:20,title:"20) التركيز على السلبية (Negativity Bias)",text:"تجاهل عشرات السداد الجيد والتركيز على حالة سلبية واحدة.",answer:"تحيز التركيز على السلبية (Negativity Bias)"},
+  {id:21,title:"21) العدالة المفرطة (Fairness Bias)",text:"رفض تسوية رابحة لأن الطرف الآخر سيخرج \"أكثر عدالة\" برأيه الشخصي.",answer:"تحيز العدالة المفرطة (Fairness Bias)"},
+  {id:22,title:"22) الانعكاس الشخصي (Projection Bias)",text:"توقع أن العميل يقدّر الخصومات كما يقدّرها المحصل نفسه.",answer:"الانعكاس الشخصي (Projection Bias)"},
+  {id:23,title:"23) الاستمرارية/الروتين (Status Quo / Routine Bias)",text:"التمسّك بروتين المكالمات ذاته رغم تراجع نسبة الاستجابة.",answer:"الاستمرارية/الروتين (Status Quo / Routine Bias)"},
+  {id:24,title:"24) التركيز على المدى القصير (Short-Termism)",text:"اختيار تحصيل فوري صغير يضر بعلاقة العميل طويلة الأمد.",answer:"التركيز على المدى القصير (Short-Termism)"},
+  {id:25,title:"25) انتقائية الإصغاء (Selective Attention)",text:"سماع ما يؤيد القرار فقط وتجاهل التفاصيل المخالفة في مكالمة العميل.",answer:"انتقائية الإصغاء (Selective Attention)"},
+  {id:26,title:"26) الاجهاد المعرفي (Cognitive Fatigue)",text:"قرارات متسرعة في نهاية اليوم بسبب الإرهاق الذهني.",answer:"الاجهاد المعرفي (Cognitive Fatigue)"},
+  {id:27,title:"27) تأثير التكرار (Mere Exposure Effect)",text:"ميل متزايد لقبول مقترح بعد سماعه/رؤيته مرارًا فقط.",answer:"تأثير التكرار (Mere Exposure Effect)"},
+  {id:28,title:"28) الهوية المهنية (Professional Identity Bias)",text:"رفض اقتراح من خارج التخصص لأنه \"ليس من أهل المهنة\".",answer:"الهوية المهنية (Professional Identity Bias)"},
+  {id:29,title:"29) التبرير (Rationalization)",text:"خلق أسباب منطقية شكلًا لتفسير تقصير واضح في المتابعة.",answer:"التبرير (Rationalization)"},
+  {id:30,title:"30) الإسقاط (Projection)",text:"نسبة نوايا سلبية للعميل لأنها موجودة لدى المحصل نفسه.",answer:"الإسقاط (Projection)"},
+  {id:31,title:"31) الإزاحة (Displacement)",text:"تفريغ غضب من مدير على عميل ضعيف الصلة بالمشكلة.",answer:"الإزاحة (Displacement)"},
+  {id:32,title:"32) الكبت (Repression)",text:"نسيان/دفن تجارب تحصيل مزعجة بدل معالجتها والتعلم منها.",answer:"الكبت (Repression)"},
+  {id:33,title:"33) التكوين العكسي (Reaction Formation)",text:"إظهار لطف مفرط تجاه عميل يثير ضيقًا داخليًا شديدًا.",answer:"الإزاحة العكسية (Reaction Formation)"},
+  {id:34,title:"34) الفكاهة الدفاعية (Humor Defense)",text:"تحويل موقف تحصيلي جاد إلى مزاح لتجنب القلق.",answer:"الإزاحة إلى الفكاهة (Humor Defense)"},
+  {id:35,title:"35) المثالية الأخلاقية (Moralization)",text:"تحويل خلاف مالي إلى قضية أخلاقية لإخفاء دوافع شخصية.",answer:"المثالية الأخلاقية (Moralization)"},
+  {id:36,title:"36) التعويض (Compensation)",text:"المبالغة في جانب عمل آخر للتغطية على ضعف أداء التحصيل.",answer:"التعويض (Compensation)"},
+  {id:37,title:"37) التقمص/التماهي (Identification)",text:"محصّل يتبنّى مواقف مديره حرفيًا ليشعر بالقوة والانتماء.",answer:"التقمص (Identification)"},
+  {id:38,title:"38) المثالية (Idealization)",text:"رؤية عميل/قائد كأنه بلا أخطاء ما يعطل الحكم الواقعي.",answer:"المثالية (Idealization)"},
+  {id:39,title:"39) الانسحاب (Withdrawal)",text:"تجنّب لقاءات/اتصالات تحصيل لتفادي القلق بدل المواجهة.",answer:"الانسحاب (Withdrawal)"},
+];
+
+const allOptions = [
+  "تحيز الحاضر (Present Bias)",
+  "تجنب الخسارة (Loss Aversion)",
+  "التفاؤل المفرط (Optimism Bias)",
+  "تحيز الإنكار (Denial Bias)",
+  "تحيز التأكيد (Confirmation Bias)",
+  "الإسناد الذاتي (Self-Serving Bias)",
+  "المحاسبة الذهنية (Mental Accounting)",
+  "الاعتياد/التطبيع (Normalization Bias)",
+  "المقارنة الاجتماعية (Social Comparison Bias)",
+  "الغرق في التكلفة (Sunk Cost Fallacy)",
+  "التأطير (Framing Effect)",
+  "الإرساء/التثبيت (Anchoring Bias)",
+  "التحيز للوضع الراهن (Status Quo Bias)",
+  "تحيز المألوف (Familiarity Bias)",
+  "تحيز المتاح (Availability Heuristic)",
+  "تحيز التمثيل (Representativeness Bias)",
+  "تحيز التفكير الجمعي (Groupthink)",
+  "تحيز المبالغة في الثقة (Overconfidence Bias)",
+  "تحيز التصنيف السريع (Stereotyping Bias)",
+  "تحيز التركيز على السلبية (Negativity Bias)",
+  "تحيز العدالة المفرطة (Fairness Bias)",
+  "الانعكاس الشخصي (Projection Bias)",
+  "الاستمرارية/الروتين (Status Quo / Routine Bias)",
+  "التركيز على المدى القصير (Short-Termism)",
+  "انتقائية الإصغاء (Selective Attention)",
+  "الاجهاد المعرفي (Cognitive Fatigue)",
+  "تأثير التكرار (Mere Exposure Effect)",
+  "الهوية المهنية (Professional Identity Bias)",
+  "التبرير (Rationalization)",
+  "الإسقاط (Projection)",
+  "الإزاحة (Displacement)",
+  "الكبت (Repression)",
+  "الإزاحة العكسية (Reaction Formation)",
+  "الإزاحة إلى الفكاهة (Humor Defense)",
+  "المثالية الأخلاقية (Moralization)",
+  "التعويض (Compensation)",
+  "التقمص (Identification)",
+  "المثالية (Idealization)",
+  "الانسحاب (Withdrawal)",
+];
+
+function shuffle(arr){ return arr.sort(()=> Math.random()-0.5); }
+
+function generateQuiz(){
+  const container = document.getElementById('quiz');
+  container.innerHTML = '';
+  questions.forEach((q) => {
+    const choices = new Set([q.answer]);
+    while(choices.size < 4){
+      choices.add(allOptions[Math.floor(Math.random()*allOptions.length)]);
+    }
+    const shuffled = shuffle(Array.from(choices));
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.answer = q.answer;
+    card.innerHTML = `
+      <div class="q-title">${q.title}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="options">
+        ${shuffled.map((opt)=>`
+          <label class="option">
+            <input type="radio" name="q${q.id}" value="${opt}" aria-label="${opt}">
+            <span class="check"><span class="dot"></span></span>
+            <span class="opt-text">${opt}</span>
+          </label>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function calculateScore(){
+  const cards = Array.from(document.querySelectorAll('.card'));
+  let correct = 0;
+  for(const card of cards){
+    const correctAns = card.dataset.answer;
+    const chosen = card.querySelector('input[type="radio"]:checked');
+    if(chosen && chosen.value === correctAns){ correct += 1; }
+  }
+  document.getElementById('score').textContent = `الدرجة: ${correct} / ${questions.length}`;
+  // هزّة بسيطة لتأكيد الضغط على الجوال إن توفر
+  if (window.navigator.vibrate) { window.navigator.vibrate(25); }
+}
+
+function resetQuiz(){
+  document.querySelectorAll('input[type="radio"]').forEach(r=> r.checked = false);
+  document.getElementById('score').textContent = `الدرجة: 0 / ${questions.length}`;
+  if (window.navigator.vibrate) { window.navigator.vibrate(10); }
+}
+
+document.getElementById('calcBtn').addEventListener('click', calculateScore);
+document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+generateQuiz();
+</script>
+</body>
+</html>
